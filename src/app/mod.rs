@@ -179,19 +179,3 @@ impl App {
 fn box_str(err: impl Display) -> Box<str> {
     err.to_string().into_boxed_str()
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn box_str_keeps_the_message() {
-        assert_eq!(&*box_str("scanner failed"), "scanner failed");
-        assert_eq!(&*box_str(42), "42");
-    }
-
-    #[test]
-    fn the_app_opens_on_the_processes_tab() {
-        assert!(Tab::default() == Tab::Processes);
-    }
-}

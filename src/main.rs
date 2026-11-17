@@ -11,6 +11,9 @@ pub mod app;
 mod error;
 mod scan_thread;
 
+#[cfg(test)]
+mod test_scan_thread;
+
 /// Opens the window and starts the scan thread; the UI reads the thread's results every frame.
 fn main() {
     println!("startup...");

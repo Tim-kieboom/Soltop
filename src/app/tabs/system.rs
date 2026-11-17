@@ -6,13 +6,13 @@ use hardware_scanner::{
     model::{BatteryInfo, SystemStatic},
 };
 
-use super::performance::{section_header, stats_ui, uptime_text};
+use crate::app::tabs::utils::{section_header, stats_ui, uptime_text};
 
 const BATTERY_COLOR: egui::Color32 = egui::Color32::from_rgb(96, 168, 72);
 
 /// The System tab: facts about the machine and the OS, and battery state when there is one.
 pub struct SystemView {
-    facts: SystemStatic,
+    pub(super) facts: SystemStatic,
 }
 impl SystemView {
     pub fn new() -> Self {
@@ -47,7 +47,10 @@ impl SystemView {
             stats_ui(
                 ui,
                 &[
-                    ("Up time", info.cpu().uptime.map_or("???".into(), uptime_text)),
+                    (
+                        "Up time",
+                        info.cpu().uptime.map_or("???".into(), uptime_text),
+                    ),
                     ("Processes", info.processes().len().to_string()),
                     ("Load average (1, 5, 15 min)", load),
                 ],
@@ -90,48 +93,15 @@ fn battery_ui(ui: &mut egui::Ui, battery: BatteryInfo) {
     );
 }
 
-/// "2h 05m".
-fn battery_time(time: std::time::Duration) -> String {
+pub(super) fn battery_time(time: std::time::Duration) -> String {
     let minutes = time.as_secs() / 60;
     format!("{}h {:02}m", minutes / 60, minutes % 60)
 }
 
-/// The text itself, or `???` when it is empty.
-fn text_or_unknown(text: &str) -> String {
+pub(super) fn text_or_unknown(text: &str) -> String {
     if text.is_empty() {
         "???".to_string()
     } else {
         text.to_string()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use std::time::Duration;
-
-    use super::*;
-
-    #[test]
-    fn battery_time_is_hours_and_zero_padded_minutes() {
-        assert_eq!(battery_time(Duration::from_secs(0)), "0h 00m");
-        assert_eq!(battery_time(Duration::from_secs(5 * 60)), "0h 05m");
-        assert_eq!(battery_time(Duration::from_secs(7_260)), "2h 01m");
-        assert_eq!(battery_time(Duration::from_secs(10 * 3_600 + 59 * 60)), "10h 59m");
-    }
-
-    #[test]
-    fn battery_time_drops_the_leftover_seconds() {
-        assert_eq!(battery_time(Duration::from_secs(119)), "0h 01m");
-    }
-
-    #[test]
-    fn empty_facts_show_as_unknown() {
-        assert_eq!(text_or_unknown(""), "???");
-        assert_eq!(text_or_unknown("6.12.4"), "6.12.4");
-    }
-
-    #[test]
-    fn a_new_view_has_no_facts_yet() {
-        assert!(SystemView::new().facts.hostname.is_empty());
     }
 }
