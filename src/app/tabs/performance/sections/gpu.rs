@@ -4,7 +4,7 @@ use hardware_scanner::HardwareInfo;
 use crate::app::tabs::{
     PerformanceView,
     performance::{
-        Card, GpuHistory, MINI_POINTS, degree_text, gb_text, mhz_text, pcie_text, power_text,
+        Card, GpuHistory, MINI_POINTS, degree_text, gib_text, mhz_text, pcie_text, power_text,
     },
     utils::{percent_text, section_header, stats_ui},
 };
@@ -84,8 +84,8 @@ impl PerformanceView {
                     "Memory",
                     format!(
                         "{} / {}",
-                        gb_text(gpu.memory_used),
-                        gb_text(gpu.memory_total)
+                        gib_text(gpu.memory_used),
+                        gib_text(gpu.memory_total)
                     ),
                 ),
                 (

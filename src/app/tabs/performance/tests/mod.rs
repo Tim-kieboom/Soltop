@@ -46,15 +46,15 @@ fn disk_kinds_have_names_except_unknown() {
 }
 
 #[test]
-fn gb_text_marks_unknown_sizes() {
-    assert_eq!(gb_text(None), "???");
-    assert_eq!(gb_text(Some(Bytes::new(1_500_000_000))), "1.5 GB");
+fn gib_text_marks_unknown_sizes() {
+    assert_eq!(gib_text(None), "???");
+    assert_eq!(gib_text(Some(Bytes::new(1_610_612_736))), "1.5 GiB");
 }
 
 #[test]
 fn swap_text_distinguishes_no_swap_from_unknown() {
-    let gb = |n: u64| Some(Bytes::new(n * 1_000_000_000));
-    assert_eq!(swap_text(gb(1), gb(2)), "1.0 GB / 2.0 GB");
+    let gb = |n: u64| Some(Bytes::new(n * 1_073_741_824));
+    assert_eq!(swap_text(gb(1), gb(2)), "1.0 GiB / 2.0 GiB");
     assert_eq!(swap_text(gb(0), gb(0)), "None");
     assert_eq!(swap_text(None, gb(0)), "None");
     assert_eq!(swap_text(None, None), "???");

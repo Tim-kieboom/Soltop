@@ -4,7 +4,7 @@
 use eframe::egui::{self, Align2, Color32, FontId, Mesh, Pos2, Rect, Sense, Shape, Stroke};
 use hardware_scanner::{
     HardwareInfo,
-    model::{AsF64, Bytes, Degree, DiskKind, Gb, Mhz, NetKind, Percent, StaticInfo, Watts},
+    model::{AsF64, Bytes, Degree, DiskKind, Gib, Mhz, NetKind, Percent, StaticInfo, Watts},
 };
 
 use crate::app::tabs::{
@@ -47,7 +47,7 @@ pub(crate) struct Card {
 pub struct PerformanceView {
     selected: Device,
     static_info: StaticInfo,
-    ram_history: History<Gb>,
+    ram_history: History<Gib>,
     cpu_history: History<Percent>,
     gpu_histories: Vec<GpuHistory>,
     net_histories: Vec<NetHistory>,
@@ -72,7 +72,7 @@ impl PerformanceView {
     /// Called once with the first scan: the RAM graph's upper bound is the machine's total RAM,
     /// and the static hardware facts are kept for the detail views.
     pub fn load_first_info(&mut self, info: &HardwareInfo, static_info: StaticInfo) {
-        let ram = info.ram().total.unwrap_or_default().to_gb(5);
+        let ram = info.ram().total.unwrap_or_default().to_gib(5);
         self.ram_history.set_max(ram.as_f64());
         self.static_info = static_info;
     }
@@ -204,18 +204,18 @@ fn rate_text(rate: Bytes) -> String {
     }
 }
 
-/// Decimal gigabytes with one digit, or `???` when unknown.
-fn gb_text(size: Option<Bytes>) -> String {
+/// Gibibytes with one digit, or `???` when unknown.
+fn gib_text(size: Option<Bytes>) -> String {
     size.map_or("???".into(), |size| {
-        format!("{:.1} GB", size.to_gb(1).as_f32())
+        format!("{:.1} GiB", size.to_gib(1).as_f32())
     })
 }
 
-/// "1.0 GB / 8.0 GB", "None" when no swap is configured, `???` when unknown.
+/// "1.0 GiB / 8.0 GiB", "None" when no swap is configured, `???` when unknown.
 fn swap_text(used: Option<Bytes>, total: Option<Bytes>) -> String {
     match (used, total) {
         (_, Some(total)) if total.as_u64() == 0 => "None".into(),
-        (Some(used), Some(total)) => format!("{} / {}", gb_text(Some(used)), gb_text(Some(total))),
+        (Some(used), Some(total)) => format!("{} / {}", gib_text(Some(used)), gib_text(Some(total))),
         _ => "???".into(),
     }
 }

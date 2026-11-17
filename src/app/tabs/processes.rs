@@ -408,11 +408,11 @@ fn user_cell(ui: &mut egui::Ui, user: Option<&str>) {
 fn stat_cells(row: &mut TableRow<'_, '_>, stats: Stats, ram_total: f32) {
     row.col(|ui| heat_cell(ui, stats.cpu / 100.0, format!("{:.1}%", stats.cpu)));
     row.col(|ui| {
-        let gb = Bytes::new(stats.memory).to_gb(2).as_f32();
+        let gib = Bytes::new(stats.memory).to_gib(2).as_f32();
         heat_cell(
             ui,
             stats.memory as f32 / ram_total * 4.0,
-            format!("{gb:.2} GB"),
+            format!("{gib:.2} GiB"),
         );
     });
     row.col(|ui| {
@@ -472,7 +472,7 @@ fn total_cpu(info: &HardwareInfo) -> f32 {
     info.cpu().total_usage.unwrap_or_default().as_f32()
 }
 
-/// Memory currently in use, as "12.8 GB (10%)".
+/// Memory currently in use, as "12.8 GiB (10%)".
 fn ram_in_use(info: &HardwareInfo) -> String {
     let ram = info.ram();
     let (Some(used), Some(total)) = (ram.used, ram.total) else {
@@ -480,7 +480,7 @@ fn ram_in_use(info: &HardwareInfo) -> String {
     };
 
     let percent = used.as_u64() as f32 / total.as_u64().max(1) as f32 * 100.0;
-    format!("{:.1} GB ({percent:.0}%)", used.to_gb(1).as_f32())
+    format!("{:.1} GiB ({percent:.0}%)", used.to_gib(1).as_f32())
 }
 
 /// Average GPU load across the GPUs that reported one; `None` when no GPU did.

@@ -41,9 +41,9 @@ newtype!(
     pub struct Bytes(u64) { as_u64 }
 );
 newtype!(
-    /// A size in decimal gigabytes (10^9 bytes), as produced by [`Bytes::to_gb`].
+    /// A size in binary gibibytes (2^30 bytes), as produced by [`Bytes::to_gib`].
     #[derive(Debug, Clone, Copy, Default, PartialEq, PartialOrd)]
-    pub struct Gb(f32) { as_f32 }
+    pub struct Gib(f32) { as_f32 }
 );
 newtype!(
     /// A temperature in degrees Celsius.
@@ -73,13 +73,13 @@ pub trait AsF64 {
 }
 
 impl Bytes {
-    /// Converts to decimal gigabytes (10^9 bytes), rounded to `decimal` digits.
+    /// Converts to binary gibibytes (2^30 bytes), rounded to `decimal` digits.
     ///
     /// The math runs in `f32`, so the last digits of very large values are approximate.
-    pub fn to_gb(self, decimal: u8) -> Gb {
+    pub fn to_gib(self, decimal: u8) -> Gib {
         let deci = 10_f32.powi(decimal as i32);
-        let gb = ((self.0 as f32 / 1000000000.0) * deci).round() / deci;
-        Gb(gb)
+        let gib = ((self.0 as f32 / 1073741824.0) * deci).round() / deci;
+        Gib(gib)
     }
 }
 
@@ -518,23 +518,23 @@ mod tests {
     }
 
     #[test]
-    fn to_gb_uses_decimal_gigabytes() {
-        assert_eq!(Bytes::new(1_500_000_000).to_gb(1), Gb::new(1.5));
-        assert_eq!(Bytes::new(3_000_000_000).to_gb(0), Gb::new(3.0));
-        assert_eq!(Bytes::new(0).to_gb(2), Gb::new(0.0));
+    fn to_gib_uses_binary_gibibytes() {
+        assert_eq!(Bytes::new(1_610_612_736).to_gib(1), Gib::new(1.5));
+        assert_eq!(Bytes::new(3_221_225_472).to_gib(0), Gib::new(3.0));
+        assert_eq!(Bytes::new(0).to_gib(2), Gib::new(0.0));
     }
 
     #[test]
-    fn to_gb_rounds_to_the_requested_digits() {
-        assert_eq!(Bytes::new(1_234_567_890).to_gb(2), Gb::new(1.23));
-        assert_eq!(Bytes::new(1_234_567_890).to_gb(1), Gb::new(1.2));
+    fn to_gib_rounds_to_the_requested_digits() {
+        assert_eq!(Bytes::new(1_234_567_890).to_gib(2), Gib::new(1.15));
+        assert_eq!(Bytes::new(1_234_567_890).to_gib(1), Gib::new(1.1));
     }
 
     #[test]
     fn unit_types_convert_to_f64() {
         assert_eq!(Bytes::new(7).as_f64(), 7.0);
         assert_eq!(Percent::new(12.5).as_f64(), 12.5);
-        assert_eq!(Gb::new(0.25).as_f64(), 0.25);
+        assert_eq!(Gib::new(0.25).as_f64(), 0.25);
     }
 
     #[test]

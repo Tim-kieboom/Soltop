@@ -3,14 +3,14 @@ use hardware_scanner::{HardwareInfo, model::Bytes};
 
 use crate::app::tabs::{
     PerformanceView,
-    performance::{Card, MINI_POINTS, degree_text, gb_text, section_header, stats_ui, swap_text},
+    performance::{Card, MINI_POINTS, degree_text, gib_text, section_header, stats_ui, swap_text},
 };
 const RAM_COLOR: Color32 = Color32::from_rgb(139, 18, 174);
 
 impl PerformanceView {
     pub fn push_ram(&mut self, info: &HardwareInfo) {
         if let Some(used) = info.ram().used {
-            self.ram_history.push(used.to_gb(5));
+            self.ram_history.push(used.to_gib(5));
         }
     }
 
@@ -18,9 +18,9 @@ impl PerformanceView {
         let ram = info.ram();
         let value = match (ram.used, ram.total) {
             (Some(used), Some(total)) => format!(
-                "{:.1}/{:.1} GB ({:.0}%)",
-                used.to_gb(1).as_f32(),
-                total.to_gb(1).as_f32(),
+                "{:.1}/{:.1} GiB ({:.0}%)",
+                used.to_gib(1).as_f32(),
+                total.to_gib(1).as_f32(),
                 used.as_u64() as f32 / total.as_u64().max(1) as f32 * 100.0
             ),
             _ => "???".into(),
@@ -43,16 +43,16 @@ impl PerformanceView {
             .available
             .unwrap_or_else(|| Bytes::new(total.as_u64().saturating_sub(used.as_u64())));
 
-        section_header(ui, "Memory", &gb_text(ram.total));
+        section_header(ui, "Memory", &gib_text(ram.total));
         self.ram_history.plot(ui, "plot_ram", "RAM", RAM_COLOR);
 
         ui.add_space(8.0);
         stats_ui(
             ui,
             &[
-                ("In use", gb_text(ram.used)),
-                ("Available", gb_text(Some(available))),
-                ("Cached", gb_text(ram.cached)),
+                ("In use", gib_text(ram.used)),
+                ("Available", gib_text(Some(available))),
+                ("Cached", gib_text(ram.cached)),
                 (
                     "Temperature",
                     ram.temperature.map_or("???".into(), degree_text),
@@ -65,7 +65,7 @@ impl PerformanceView {
             ui,
             &[
                 ("Swap in use", swap_text(ram.swap_used, ram.swap_total)),
-                ("Total", gb_text(ram.total)),
+                ("Total", gib_text(ram.total)),
             ],
         );
     }
