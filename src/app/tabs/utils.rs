@@ -2,12 +2,12 @@ use eframe::egui;
 use hardware_scanner::model::{Bytes, Mhz, Percent};
 
 /// A clock as "3.40 GHz".
-pub(super) fn ghz_text(clock: Mhz) -> String {
+pub fn ghz_text(clock: Mhz) -> String {
     format!("{:.2} GHz", clock.as_u64() as f32 / 1000.0)
 }
 
 /// Binary units, as the kernel reports cache sizes ("32 KB", "32 MB").
-pub(super) fn cache_text(size: Option<Bytes>) -> String {
+pub fn cache_text(size: Option<Bytes>) -> String {
     let Some(size) = size else {
         return "???".into();
     };
@@ -20,7 +20,7 @@ pub(super) fn cache_text(size: Option<Bytes>) -> String {
 }
 
 /// "d:hh:mm:ss", like Task Manager's Up time.
-pub(super) fn uptime_text(uptime: std::time::Duration) -> String {
+pub fn uptime_text(uptime: std::time::Duration) -> String {
     let secs = uptime.as_secs();
     format!(
         "{}:{:02}:{:02}:{:02}",
@@ -32,12 +32,12 @@ pub(super) fn uptime_text(uptime: std::time::Duration) -> String {
 }
 
 /// "37%", or `???%` when unknown.
-pub(super) fn percent_text(usage: Option<Percent>) -> String {
+pub fn percent_text(usage: Option<Percent>) -> String {
     usage.map_or("???%".into(), |usage| format!("{:.0}%", usage.as_f32()))
 }
 
 /// Large title on the left, current value on the right (Task Manager style).
-pub(super) fn section_header(ui: &mut egui::Ui, title: &str, value: &str) {
+pub fn section_header(ui: &mut egui::Ui, title: &str, value: &str) {
     ui.horizontal(|ui| {
         ui.heading(title);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -47,7 +47,7 @@ pub(super) fn section_header(ui: &mut egui::Ui, title: &str, value: &str) {
 }
 
 /// A row of "small label over big value" tiles.
-pub(super) fn stats_ui(ui: &mut egui::Ui, stats: &[(&str, String)]) {
+pub fn stats_ui(ui: &mut egui::Ui, stats: &[(&str, String)]) {
     ui.horizontal_wrapped(|ui| {
         for (label, value) in stats {
             ui.vertical(|ui| {
