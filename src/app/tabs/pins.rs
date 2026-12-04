@@ -53,8 +53,9 @@ pub fn match_processes(query: &str, processes: &[Process], own_pid: Pid) -> Matc
     matched
 }
 
-/// `query` must already be lowercase.
-fn process_matches(query: &str, process: &Process) -> bool {
+/// Whether `process` matches a search: `query` must already be lowercase. Shared with the
+/// Processes tab's search box so both match the same way.
+pub fn process_matches(query: &str, process: &Process) -> bool {
     if process.command.is_empty() {
         process.name.to_string_lossy().to_lowercase().contains(query)
     } else {

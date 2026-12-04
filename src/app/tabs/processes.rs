@@ -12,6 +12,8 @@ use hardware_scanner::{
     model::{Bytes, Process},
 };
 
+use super::pins::process_matches;
+
 /// The column the table is sorted by.
 #[derive(Default, PartialEq, Clone, Copy)]
 pub(super) enum SortKey {
@@ -31,6 +33,8 @@ pub struct ProcessView {
     pub(super) descending: bool,
     /// Executable paths whose group is currently expanded.
     pub(super) expanded: HashSet<PathBuf>,
+    /// Only processes whose command line contains this (ignoring case) are shown; empty shows all.
+    pub(super) search: String,
 }
 
 /// All processes that share one executable path.
@@ -75,6 +79,7 @@ impl ProcessView {
             descending: true,
             key_sort: SortKey::default(),
             expanded: HashSet::new(),
+            search: String::new(),
         }
     }
 
@@ -110,6 +115,7 @@ impl ProcessView {
 
     /// Draws the table: a header with sort buttons and totals, then one row per process or group.
     pub fn ui(&mut self, info: &mut HardwareInfo, ui: &mut egui::Ui) {
+        self.search_ui(ui);
         TableBuilder::new(ui)
             .striped(true)
             .column(Column::auto().at_least(60.0))
@@ -155,12 +161,30 @@ impl ProcessView {
         });
     }
 
+    /// The search box above the table, with a button to clear it.
+    fn search_ui(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            ui.label("Search");
+            ui.add(
+                egui::TextEdit::singleline(&mut self.search)
+                    .hint_text("command line contains...")
+                    .desired_width(260.0),
+            );
+            if !self.search.is_empty() && ui.button("Clear").clicked() {
+                self.search.clear();
+            }
+        });
+    }
+
     /// Builds the groups, orders them, and draws the visible rows.
     fn body_ui(&mut self, info: &HardwareInfo, body: TableBody<'_>) {
         let ram_total = info.ram().total.unwrap_or_default().as_u64().max(1) as f32;
         let processes = info.processes();
 
-        let mut groups = build_groups(processes);
+        let query = self.search.trim().to_lowercase();
+        let mut groups = build_groups_where(processes, |p| {
+            query.is_empty() || process_matches(&query, p)
+        });
         self.sort_groups(&mut groups);
         let rows = self.flatten(&groups);
 
@@ -300,10 +324,22 @@ impl ProcessView {
 /// Groups processes by executable path. Groups appear in the order their first process does,
 /// and the totals are sums, except GPU load and the owner (see [`Group`]).
 pub(super) fn build_groups(processes: &[Process]) -> Vec<Group<'_>> {
+    build_groups_where(processes, |_| true)
+}
+
+/// Like [`build_groups`], but only processes for which `keep` is true take part, in the totals
+/// too. The indices still point into the full `processes` slice.
+pub(super) fn build_groups_where(
+    processes: &[Process],
+    keep: impl Fn(&Process) -> bool,
+) -> Vec<Group<'_>> {
     let mut groups: Vec<Group<'_>> = Vec::new();
     let mut by_path: HashMap<&Path, usize> = HashMap::new();
 
     for (i, process) in processes.iter().enumerate() {
+        if !keep(process) {
+            continue;
+        }
         let path: &Path = &process.name;
         let stats = process_stats(process);
 

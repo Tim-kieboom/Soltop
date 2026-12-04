@@ -321,3 +321,24 @@ fn duration_text_shows_days_only_when_there_are_any() {
         "2d 03:04:05"
     );
 }
+
+#[test]
+fn filtered_groups_only_include_and_sum_the_kept_processes() {
+    let list = [
+        process(1, "/bin/a", None, 1.0, 100, 0, None),
+        process(2, "/bin/a", None, 2.0, 200, 0, None),
+        process(3, "/bin/b", None, 4.0, 400, 0, None),
+    ];
+    let groups = build_groups_where(&list, |p| p.pid.as_u32() != 1);
+
+    assert_eq!(groups.len(), 2);
+    assert_eq!(groups[0].indices, vec![1]);
+    assert_eq!(groups[0].stats.memory, 200);
+    assert_eq!(groups[1].indices, vec![2]);
+}
+
+#[test]
+fn filtering_everything_out_gives_no_groups() {
+    let list = [process(1, "/bin/a", None, 1.0, 100, 0, None)];
+    assert!(build_groups_where(&list, |_| false).is_empty());
+}
