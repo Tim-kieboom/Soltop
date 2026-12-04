@@ -15,6 +15,7 @@ enum Tab {
     #[default]
     Processes,
     Preformance,
+    Pins,
     System,
 }
 
@@ -23,11 +24,12 @@ pub struct App {
     tab: Tab,
     scanner: ScannerThread,
     fatal: Option<Box<str>>,
-    process_view: tabs::ProcessView,
     gpu_note: Option<Box<str>>,
     info: Option<HardwareInfo>,
-    performance_view: tabs::PerformanceView,
     system_view: tabs::SystemView,
+    process_view: tabs::ProcessView,
+    performance_view: tabs::PerformanceView,
+    pins_view: tabs::PinsView,
 }
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -35,10 +37,12 @@ impl eframe::App for App {
             .resizable(false)
             .exact_size(140.0)
             .show(ui, |ui| self.menu_ui(ui));
+
         self.notices_ui(ui);
         match self.tab {
             Tab::Processes => self.processes_ui(ui),
             Tab::Preformance => self.performance_ui(ui),
+            Tab::Pins => self.pins_view.ui(ui),
             Tab::System => self.system_ui(ui),
         }
 
@@ -58,9 +62,10 @@ impl App {
             fatal: None,
             gpu_note: None,
             tab: Tab::default(),
+            system_view: tabs::SystemView::new(),
             process_view: tabs::ProcessView::new(),
             performance_view: tabs::PerformanceView::new(),
-            system_view: tabs::SystemView::new(),
+            pins_view: tabs::PinsView::new(),
         }
     }
 
@@ -70,6 +75,7 @@ impl App {
         ui.vertical(|ui| {
             ui.selectable_value(&mut self.tab, Tab::Processes, "Processes");
             ui.selectable_value(&mut self.tab, Tab::Preformance, "Performance");
+            ui.selectable_value(&mut self.tab, Tab::Pins, "Pins");
             ui.selectable_value(&mut self.tab, Tab::System, "System");
         });
 
@@ -136,6 +142,7 @@ impl App {
     fn load_new_info(&mut self, mut info: HardwareInfo) {
         self.process_view.sort_process(&mut info);
         self.performance_view.push(&info);
+        self.pins_view.push(&info);
         self.info = Some(info)
     }
 

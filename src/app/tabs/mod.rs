@@ -1,7 +1,8 @@
 mod performance;
-// Not wired into the UI yet.
+// The core has a few helpers (len, is_empty, ...) that only the tests use.
 #[allow(dead_code)]
 mod pins;
+mod pins_view;
 mod processes;
 mod system;
 mod utils;
@@ -9,4 +10,4 @@ mod utils;
 #[cfg(test)]
 mod tests;
 
-pub use crate::app::tabs::{performance::*, processes::*, system::*};
+pub use crate::app::tabs::{performance::*, pins_view::*, processes::*, system::*};
