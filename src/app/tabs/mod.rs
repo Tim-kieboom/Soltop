@@ -1,4 +1,7 @@
 mod performance;
+// Not wired into the UI yet.
+#[allow(dead_code)]
+mod pins;
 mod processes;
 mod system;
 mod utils;
